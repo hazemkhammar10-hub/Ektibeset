@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>اقتباسات</title>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    html, body {
+        height: 100%;
+    }
+
+    body {
+        direction: rtl;
+        min-height: 100vh;
+        overflow: hidden;
+        background:
+            linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.55)),
+            url("background.jpg") center/cover no-repeat fixed;
+        color: #fff;
+    }
+
+    #app {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+    }
+
+    #shell {
+        width: min(92vw, 430px);
+    }
+
+    .screen {
+        width: 100%;
+        padding: 28px;
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(20px);
+        box-shadow:
+            0 20px 50px rgba(0, 0, 0, 0.35),
+            inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        text-align: center;
+        animation: fadeIn 0.35s ease;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    h2 {
+        font-size: 26px;
+        margin-bottom: 22px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+    }
+
+    .category,
+    .action {
+        width: 100%;
+        border: none;
+        border-radius: 16px;
+        padding: 14px 16px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.25s ease;
+        font-weight: 700;
+    }
+
+    .category {
+        margin: 10px 0;
+        background: linear-gradient(135deg, #00c9a7, #92fe9d);
+        color: #111;
+    }
+
+    .action {
+        margin: 0;
+        color: #fff;
+    }
+
+    .generate { background: #2980b9; }
+    .copy { background: #e74c3c; }
+    .share { background: #f1c40f; color: #111; }
+    .back { background: #555; }
+
+    .category:hover,
+    .action:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.03);
+    }
+
+    #quote {
+        min-height: 90px;
+        margin: 18px 0 22px;
+        font-size: 19px;
+        line-height: 1.8;
+    }
+
+    .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .subtitle {
+        opacity: 0.9;
+        margin-bottom: 16px;
+        font-size: 14px;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(18px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 380px) {
+        .screen {
+            padding: 22px;
+            border-radius: 24px;
+        }
+
+        h2 {
+            font-size: 22px;
+        }
+
+        #quote {
+            font-size: 17px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div id="app">
+    <div id="shell">
+        <div class="screen" id="home">
+            <h2>اختر المجال</h2>
+            <button class="category" onclick="selectCategory('life')">حياة يومية 🌱</button>
+            <button class="category" onclick="selectCategory('islam')">دين (الإسلام) 🕌</button>
+            <button class="category" onclick="selectCategory('study')">دراسة 📚</button>
+            <button class="category" onclick="selectCategory('sports')">رياضة 💪</button>
+        </div>
+
+        <div class="screen hidden" id="quotesPage">
+            <h2>اقتباس</h2>
+            <div class="subtitle">اضغط على "جديد" لعرض عبارة قوية</div>
+            <p id="quote">اختر مجالًا أولًا</p>
+
+            <div class="actions">
+                <button class="action generate" onclick="newQuote()">جديد</button>
+                <button class="action copy" onclick="copyQuote()">نسخ</button>
+                <button class="action share" onclick="shareQuote()">مشاركة</button>
+                <button class="action back" onclick="goBack()">رجوع</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const quotes = {
+    life: [
+        "عش يومك وكأنه الأخير",
+        "البساطة سر السعادة",
+        "كل يوم بداية جديدة",
+        "تعلّم أن تتجاهل ما لا يستحق",
+        "راحة بالك أهم من كل شيء",
+        "الحياة اختيار فاختر الأفضل",
+        "لا تربط سعادتك بالناس",
+        "تقبل نفسك كما أنت",
+        "التغيير يبدأ من الداخل",
+        "لا تندم على ما تعلمت منه",
+        "الأيام تمر فاجعلها جميلة",
+        "الهدوء نصف الراحة",
+        "ابتسم مهما كانت الظروف",
+        "اصنع لحظاتك بنفسك",
+        "لا تضيع وقتك في الندم",
+        "الحياة أقصر من أن تضيعها",
+        "كن بسيطًا تكن سعيدًا",
+        "لا تقارن نفسك بالآخرين",
+        "كل شيء مؤقت حتى الحزن",
+        "أعطِ لنفسك فرصة جديدة"
+    ],
+    islam: [
+        "الصلاة راحة للقلوب",
+        "توكل على الله فهو يكفيك",
+        "ذكر الله يطمئن القلب",
+        "الصبر مفتاح الفرج",
+        "الله لا يضيع تعبك",
+        "الدعاء سلاح المؤمن",
+        "كل تأخير فيه حكمة",
+        "استغفر الله دائمًا",
+        "ما عند الله خير وأبقى",
+        "الله يعلم ما في قلبك",
+        "القرب من الله راحة",
+        "لا تقلق فالله معك",
+        "الخير فيما اختاره الله",
+        "اجعل نيتك خالصة لله",
+        "كل ضيق بعده فرج",
+        "رحمة الله واسعة",
+        "ثق أن الله يدبر أمرك",
+        "الطمأنينة في ذكر الله",
+        "اعمل لآخرتك قبل دنياك",
+        "الله أقرب إليك مما تظن"
+    ],
+    study: [
+        "ابدأ الآن ولا تؤجل",
+        "نظم وقتك تنجح",
+        "التكرار يصنع الإتقان",
+        "افهم قبل أن تحفظ",
+        "كل دقيقة دراسة تقربك لهدفك",
+        "لا تنتظر الحافز، ابدأ",
+        "النجاح يحتاج انضباط",
+        "ركز على هدفك فقط",
+        "التعب اليوم راحة غدًا",
+        "المراجعة سر التفوق",
+        "لا تضيع وقتك",
+        "اجعل الدراسة عادة",
+        "الكسل عدو النجاح",
+        "كل جهد له نتيجة",
+        "لا تستسلم بسهولة",
+        "العلم طريق النجاح",
+        "ابدأ صغيرًا لكن استمر",
+        "اجتهد اليوم لتنجح غدًا",
+        "التقدم أفضل من الكمال",
+        "اصنع مستقبلك بنفسك"
+    ],
+    sports: [
+        "العقل السليم في الجسم السليم",
+        "الانضباط يصنع الأبطال",
+        "استمر حتى تصل",
+        "كل تمرين يقويك",
+        "لا تستسلم عند التعب",
+        "الألم مؤقت لكن الإنجاز دائم",
+        "تحرك اليوم لتكون أفضل غدًا",
+        "القوة تبدأ من الإرادة",
+        "لا يوجد نجاح بدون تعب",
+        "كل خطوة تقربك لهدفك",
+        "اجعل الرياضة أسلوب حياة",
+        "ابدأ الآن ولا تؤجل",
+        "التحدي يصنعك",
+        "استمر حتى لو ببطء",
+        "التقدم أهم من السرعة",
+        "لا تتوقف مهما حدث",
+        "كل يوم فرصة للتحسن",
+        "الجسم القوي يحتاج عقل قوي",
+        "لا تبحث عن الراحة",
+        "اصنع قوتك بنفسك"
+    ]
+};
+
+let currentCategory = localStorage.getItem("category") || "";
+let usedQuotes = [];
+
+const home = document.getElementById("home");
+const quotesPage = document.getElementById("quotesPage");
+const quoteEl = document.getElementById("quote");
+
+if (currentCategory) {
+    showQuotesPage();
+    newQuote();
+}
+
+function selectCategory(cat) {
+    currentCategory = cat;
+    usedQuotes = [];
+    localStorage.setItem("category", cat);
+    showQuotesPage();
+    newQuote();
+}
+
+function showQuotesPage() {
+    home.classList.add("hidden");
+    quotesPage.classList.remove("hidden");
+}
+
+function goBack() {
+    localStorage.removeItem("category");
+    usedQuotes = [];
+    quotesPage.classList.add("hidden");
+    home.classList.remove("hidden");
+}
+
+function newQuote() {
+    const list = quotes[currentCategory];
+
+    if (!list || list.length === 0) {
+        quoteEl.textContent = "اختر مجالًا أولًا";
+        return;
+    }
+
+    if (usedQuotes.length === list.length) {
+        usedQuotes = [];
+    }
+
+    let r;
+    do {
+        r = Math.floor(Math.random() * list.length);
+    } while (usedQuotes.includes(r));
+
+    usedQuotes.push(r);
+    quoteEl.textContent = list[r];
+}
+
+async function copyQuote() {
+    const text = quoteEl.textContent;
+
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+        } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+        }
+        alert("تم النسخ ✔");
+    } catch (e) {
+        alert(text);
+    }
+}
+
+async function shareQuote() {
+    const text = quoteEl.textContent;
+
+    try {
+        if (navigator.share) {
+            await navigator.share({ text });
+        } else {
+            await copyQuote();
+        }
+    } catch (e) {
+        // تجاهل
+    }
+}
+</script>
+
+</body>
+</html>
